@@ -20,6 +20,7 @@ import com.classwork.smarthospitalappointment.utils.Utils;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 
 public class BookAppointmentFragment extends Fragment {
 
@@ -29,6 +30,8 @@ public class BookAppointmentFragment extends Fragment {
     private Doctor doctor;
     private Appointment reschedule; // null = new booking
     private ChipGroup chipDates, chipSlots;
+    private TextView tvSlotsEmpty, tvSelectedSummary;
+    private TextInputEditText etReason;
     private LayoutInflater inflater;
 
     public static BookAppointmentFragment newInstance(String doctorId, @Nullable String appointmentId) {
@@ -63,48 +66,78 @@ public class BookAppointmentFragment extends Fragment {
         if (reschedule != null) {
             ((TextView) view.findViewById(R.id.tvTitle)).setText(R.string.reschedule_title);
         }
-        ((TextView) view.findViewById(R.id.tvInitials)).setText(doctor.getInitials());
+        Utils.bindAvatar(view.findViewById(R.id.ivPhoto), view.findViewById(R.id.tvInitials),
+                doctor.getPhotoUri(), doctor.getName());
         ((TextView) view.findViewById(R.id.tvName)).setText(doctor.getName());
         ((TextView) view.findViewById(R.id.tvSpecialty)).setText(
                 doctor.getSpecialty() + " · " + getString(R.string.fee_value, doctor.getFee()));
 
         chipDates = view.findViewById(R.id.chipDates);
         chipSlots = view.findViewById(R.id.chipSlots);
+        tvSlotsEmpty = view.findViewById(R.id.tvSlotsEmpty);
+        tvSelectedSummary = view.findViewById(R.id.tvSelectedSummary);
+        etReason = view.findViewById(R.id.etReason);
+
+        if (reschedule != null && reschedule.getReason() != null) {
+            etReason.setText(reschedule.getReason());
+        }
 
         buildDates();
         chipDates.setOnCheckedStateChangeListener((group, ids) -> renderSlots());
+        chipSlots.setOnCheckedStateChangeListener((group, ids) -> updateSelectedSummary());
         renderSlots();
 
         view.findViewById(R.id.btnConfirm).setOnClickListener(v -> confirm());
         return view;
     }
 
+    private boolean hasOpenSlot(String dateKey) {
+        String excludeId = reschedule == null ? null : reschedule.getId();
+        for (String slot : AppRepository.SLOTS) {
+            if (!Utils.isPast(dateKey, slot)
+                    && !AppRepository.get().isSlotBooked(doctor.getId(), dateKey, slot, excludeId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Next 7 days. Days the doctor does not work are disabled. */
     private void buildDates() {
-        boolean selected = false;
+        Chip firstAvailableChip = null;
+        Chip firstOpenChip = null;
         for (int i = 0; i < 7; i++) {
             String dayName = Utils.dayName(i);
+            String dateKey = Utils.dateKey(i);
             Chip chip = (Chip) inflater.inflate(R.layout.chip_choice, chipDates, false);
             chip.setId(View.generateViewId());
             chip.setText(dayName + " " + Utils.dayNumber(i));
-            chip.setTag(Utils.dateKey(i));
+            chip.setTag(dateKey);
             boolean available = doctor.getAvailableDays().contains(dayName);
             chip.setEnabled(available);
             chipDates.addView(chip);
-            if (available && !selected) {
-                chip.setChecked(true);
-                selected = true;
+            if (available) {
+                if (firstAvailableChip == null) firstAvailableChip = chip;
+                if (firstOpenChip == null && hasOpenSlot(dateKey)) firstOpenChip = chip;
             }
         }
+        if (firstOpenChip != null) firstOpenChip.setChecked(true);
+        else if (firstAvailableChip != null) firstAvailableChip.setChecked(true);
     }
 
     /** Time slots for the selected date. Booked slots are disabled. */
     private void renderSlots() {
         chipSlots.removeAllViews();
         String date = selectedDate();
-        if (date == null) return;
+        if (date == null) {
+            tvSlotsEmpty.setText(R.string.no_working_days_week);
+            tvSlotsEmpty.setVisibility(View.VISIBLE);
+            updateSelectedSummary();
+            return;
+        }
 
         String excludeId = reschedule == null ? null : reschedule.getId();
+        int openCount = 0;
         for (String slot : AppRepository.SLOTS) {
             Chip chip = (Chip) inflater.inflate(R.layout.chip_choice, chipSlots, false);
             chip.setId(View.generateViewId());
@@ -113,7 +146,27 @@ public class BookAppointmentFragment extends Fragment {
             boolean unavailable = Utils.isPast(date, slot)
                     || AppRepository.get().isSlotBooked(doctor.getId(), date, slot, excludeId);
             chip.setEnabled(!unavailable);
+            if (!unavailable) openCount++;
             chipSlots.addView(chip);
+        }
+        if (openCount == 0) {
+            tvSlotsEmpty.setText(R.string.no_slots_for_date);
+            tvSlotsEmpty.setVisibility(View.VISIBLE);
+        } else {
+            tvSlotsEmpty.setVisibility(View.GONE);
+        }
+        updateSelectedSummary();
+    }
+
+    private void updateSelectedSummary() {
+        String date = selectedDate();
+        String time = selectedSlot();
+        if (date != null && time != null) {
+            tvSelectedSummary.setText(getString(R.string.selected_slot_summary,
+                    Utils.pretty(date), time, getString(R.string.fee_value, doctor.getFee())));
+            tvSelectedSummary.setVisibility(View.VISIBLE);
+        } else {
+            tvSelectedSummary.setVisibility(View.GONE);
         }
     }
 
@@ -149,13 +202,13 @@ public class BookAppointmentFragment extends Fragment {
             return;
         }
 
-        // Firestore transaction (no double booking) goes here later.
+        String reason = etReason.getText() == null ? "" : etReason.getText().toString().trim();
         Appointment appointment;
         if (reschedule != null) {
-            repo.reschedule(reschedule, date, time);
+            repo.reschedule(reschedule, date, time, reason);
             appointment = reschedule;
         } else {
-            appointment = repo.book(Session.currentUser, doctor, date, time);
+            appointment = repo.book(Session.currentUser, doctor, date, time, reason);
         }
 
         MainActivity main = (MainActivity) requireActivity();

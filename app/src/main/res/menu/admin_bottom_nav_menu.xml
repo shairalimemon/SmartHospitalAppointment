@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/admin_nav_overview" android:icon="@drawable/ic_nav_home" android:title="@string/admin_overview" />
+    <item android:id="@+id/admin_nav_doctors" android:icon="@drawable/ic_nav_doctors" android:title="@string/manage_doctors" />
+    <item android:id="@+id/admin_nav_bookings" android:icon="@drawable/ic_nav_calendar" android:title="@string/all_appointments" />
+    <item android:id="@+id/admin_nav_patients" android:icon="@drawable/ic_nav_profile" android:title="@string/manage_patients" />
+</menu>

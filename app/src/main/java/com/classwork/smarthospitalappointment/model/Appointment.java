@@ -9,7 +9,7 @@ public class Appointment {
 
     private final String id;
     private final String patientId;
-    private final String patientName;
+    private String patientName;
     private final String doctorId;
     private final String doctorName;
     private final String specialty;
@@ -17,6 +17,10 @@ public class Appointment {
     private String time; // e.g. 10:30 AM
     private String status;
     private final int token;
+    private String reason;
+    private String doctorNotes;
+    private int rating; // 0 = not rated, 1..5 = stars
+    private String reviewComment;
 
     public Appointment(String id, String patientId, String patientName, String doctorId,
                        String doctorName, String specialty, String date, String time,
@@ -43,8 +47,17 @@ public class Appointment {
     public String getTime() { return time; }
     public String getStatus() { return status; }
     public int getToken() { return token; }
+    public String getReason() { return reason; }
+    public String getDoctorNotes() { return doctorNotes; }
+    public int getRating() { return rating; }
+    public String getReviewComment() { return reviewComment; }
 
+    public void setPatientName(String patientName) { this.patientName = patientName; }
     public void setDate(String date) { this.date = date; }
     public void setTime(String time) { this.time = time; }
     public void setStatus(String status) { this.status = status; }
+    public void setReason(String reason) { this.reason = reason; }
+    public void setDoctorNotes(String doctorNotes) { this.doctorNotes = doctorNotes; }
+    public void setRating(int rating) { this.rating = rating; }
+    public void setReviewComment(String reviewComment) { this.reviewComment = reviewComment; }
 }

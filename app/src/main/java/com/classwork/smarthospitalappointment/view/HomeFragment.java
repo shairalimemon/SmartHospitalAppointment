@@ -25,6 +25,8 @@ import com.google.android.material.textfield.TextInputEditText;
 
 public class HomeFragment extends Fragment {
 
+    private TextView tvBellBadge;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -34,11 +36,17 @@ public class HomeFragment extends Fragment {
         User user = Session.currentUser;
         AppRepository repo = AppRepository.get();
 
-        // Greeting
+        // Greeting & avatar
+        Utils.bindAvatar(view.findViewById(R.id.ivAvatarPhoto),
+                view.findViewById(R.id.tvAvatarInitials), user.getPhotoUri(), user.getName());
+        view.findViewById(R.id.avatarHome).setOnClickListener(v -> main.openProfile());
+
         TextView tvGreeting = view.findViewById(R.id.tvGreeting);
         tvGreeting.setText(getString(R.string.hello_user, Utils.firstName(user.getName())));
 
         // Notifications
+        tvBellBadge = view.findViewById(R.id.tvBellBadge);
+        updateBellBadge(tvBellBadge, repo, user);
         view.findViewById(R.id.btnBell).setOnClickListener(v -> main.push(new NotificationsFragment()));
 
         // Search: opens the Doctors tab with the text applied
@@ -55,16 +63,25 @@ public class HomeFragment extends Fragment {
         // Next appointment card
         TextView tvNextDoctor = view.findViewById(R.id.tvNextDoctor);
         TextView tvNextInfo = view.findViewById(R.id.tvNextInfo);
+        TextView tvNextStatus = view.findViewById(R.id.tvNextStatus);
         Appointment next = repo.getNextAppointment(user.getId());
         if (next == null) {
+            tvNextStatus.setVisibility(View.GONE);
             tvNextDoctor.setText(R.string.no_upcoming);
-            tvNextInfo.setVisibility(View.GONE);
+            tvNextInfo.setText(R.string.no_upcoming_cta);
+            view.findViewById(R.id.cardNext).setOnClickListener(v -> main.openDoctors(null, null));
         } else {
+            boolean confirmed = Appointment.CONFIRMED.equals(next.getStatus());
+            tvNextStatus.setVisibility(View.VISIBLE);
+            tvNextStatus.setText(confirmed ? R.string.status_confirmed : R.string.status_pending);
+            tvNextStatus.setBackgroundResource(confirmed ? R.drawable.bg_pill_ok : R.drawable.bg_pill_warn);
+            tvNextStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    requireContext(), confirmed ? R.color.pill_ok_text : R.color.pill_warn_text));
             tvNextDoctor.setText(next.getDoctorName());
             tvNextInfo.setText(next.getSpecialty() + " · " + Utils.pretty(next.getDate())
-                    + ", " + next.getTime());
+                    + ", " + next.getTime() + " · " + getString(R.string.token_number, next.getToken()));
+            view.findViewById(R.id.cardNext).setOnClickListener(v -> main.openBookings());
         }
-        view.findViewById(R.id.cardNext).setOnClickListener(v -> main.openBookings());
 
         // Department chips
         ChipGroup chipDepartments = view.findViewById(R.id.chipDepartments);
@@ -85,5 +102,23 @@ public class HomeFragment extends Fragment {
 
         view.findViewById(R.id.tvSeeAll).setOnClickListener(v -> main.openDoctors(null, null));
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (tvBellBadge != null && Session.currentUser != null) {
+            updateBellBadge(tvBellBadge, AppRepository.get(), Session.currentUser);
+        }
+    }
+
+    private static void updateBellBadge(TextView badge, AppRepository repo, User user) {
+        int unread = repo.getUnreadNotificationCount(user.getId());
+        if (unread > 0) {
+            badge.setText(unread > 9 ? "9+" : String.valueOf(unread));
+            badge.setVisibility(View.VISIBLE);
+        } else {
+            badge.setVisibility(View.GONE);
+        }
     }
 }

@@ -22,6 +22,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
         items.addAll(list);
     }
 
+    public void setData(List<AppNotification> list) {
+        items.clear();
+        items.addAll(list);
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -32,6 +38,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         AppNotification n = items.get(position);
+        h.vUnreadDot.setVisibility(n.isRead() ? View.GONE : View.VISIBLE);
         h.tvTitle.setText(n.getTitle());
         h.tvMessage.setText(n.getMessage());
         h.tvTime.setText(n.getTime());
@@ -43,10 +50,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     }
 
     static class VH extends RecyclerView.ViewHolder {
+        final View vUnreadDot;
         final TextView tvTitle, tvMessage, tvTime;
 
         VH(@NonNull View itemView) {
             super(itemView);
+            vUnreadDot = itemView.findViewById(R.id.vUnreadDot);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvMessage = itemView.findViewById(R.id.tvMessage);
             tvTime = itemView.findViewById(R.id.tvTime);

@@ -18,14 +18,17 @@ import com.classwork.smarthospitalappointment.adapter.DoctorAdapter;
 import com.classwork.smarthospitalappointment.repository.AppRepository;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 
 public class DoctorsFragment extends Fragment {
 
     private TextInputEditText etSearch;
     private ChipGroup chipGroup;
-    private TextView tvEmpty;
+    private Chip chipAvailableToday, chipSort;
+    private TextView tvEmpty, tvCount;
     private DoctorAdapter adapter;
+    private int sortMode = DoctorAdapter.SORT_RATING;
 
     @Nullable
     @Override
@@ -36,7 +39,10 @@ public class DoctorsFragment extends Fragment {
 
         etSearch = view.findViewById(R.id.etSearch);
         chipGroup = view.findViewById(R.id.chipGroup);
+        chipAvailableToday = view.findViewById(R.id.chipAvailableToday);
+        chipSort = view.findViewById(R.id.chipSort);
         tvEmpty = view.findViewById(R.id.tvEmpty);
+        tvCount = view.findViewById(R.id.tvCount);
         RecyclerView rv = view.findViewById(R.id.rvDoctors);
 
         String startDepartment = main.consumePendingDepartment(); // null = All
@@ -61,7 +67,10 @@ public class DoctorsFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) { applyFilter(); }
         });
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> applyFilter());
+        chipAvailableToday.setOnCheckedChangeListener((buttonView, isChecked) -> applyFilter());
+        chipSort.setOnClickListener(v -> showSortDialog());
 
+        updateSortLabel();
         applyFilter();
         return view;
     }
@@ -75,6 +84,46 @@ public class DoctorsFragment extends Fragment {
         if (checked) chip.setChecked(true);
     }
 
+    private void showSortDialog() {
+        String[] options = {
+                getString(R.string.sort_option_rating),
+                getString(R.string.sort_option_fee),
+                getString(R.string.sort_option_experience),
+                getString(R.string.sort_option_name)
+        };
+        int[] modes = {
+                DoctorAdapter.SORT_RATING,
+                DoctorAdapter.SORT_FEE,
+                DoctorAdapter.SORT_EXPERIENCE,
+                DoctorAdapter.SORT_NAME
+        };
+        int checkedItem = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i] == sortMode) {
+                checkedItem = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.sort_by_title)
+                .setSingleChoiceItems(options, checkedItem, (dialog, which) -> {
+                    sortMode = modes[which];
+                    updateSortLabel();
+                    applyFilter();
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    private void updateSortLabel() {
+        int labelRes;
+        if (sortMode == DoctorAdapter.SORT_FEE) labelRes = R.string.sort_lowest_fee;
+        else if (sortMode == DoctorAdapter.SORT_EXPERIENCE) labelRes = R.string.sort_most_experienced;
+        else if (sortMode == DoctorAdapter.SORT_NAME) labelRes = R.string.sort_name;
+        else labelRes = R.string.sort_top_rated;
+        chipSort.setText(labelRes);
+    }
+
     private void applyFilter() {
         String query = etSearch.getText() == null ? "" : etSearch.getText().toString();
 
@@ -84,7 +133,11 @@ public class DoctorsFragment extends Fragment {
             department = chip.getTag().toString();
         }
 
-        adapter.filter(query, department);
-        tvEmpty.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        adapter.filter(query, department, chipAvailableToday.isChecked(), sortMode);
+        int count = adapter.getItemCount();
+        tvCount.setText(count == 1
+                ? getString(R.string.doctors_count_one)
+                : getString(R.string.doctors_count_many, count));
+        tvEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
     }
 }

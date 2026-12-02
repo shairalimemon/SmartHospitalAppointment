@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -48,6 +49,20 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             showTab(R.id.nav_home);
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                    getSupportFragmentManager().popBackStack();
+                } else if (bottomNav.getSelectedItemId() != R.id.nav_home) {
+                    selectTab(R.id.nav_home);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     private void showTab(int itemId) {
@@ -85,6 +100,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void openBookings() {
         selectTab(R.id.nav_bookings);
+    }
+
+    public void openProfile() {
+        selectTab(R.id.nav_profile);
     }
 
     /** Open the Doctors tab with an optional department / search text already applied. */

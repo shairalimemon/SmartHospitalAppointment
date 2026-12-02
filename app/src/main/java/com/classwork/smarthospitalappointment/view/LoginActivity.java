@@ -35,6 +35,10 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (Session.currentUser != null) {
+            routeToDashboard(Session.currentUser);
+            return;
+        }
         setContentView(R.layout.activity_login);
 
         etEmail = findViewById(R.id.etEmail);
@@ -73,7 +77,6 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Firebase Auth will replace this check later.
         User user = AppRepository.get().login(email, password);
         if (user == null) {
             Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
@@ -88,7 +91,11 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        Session.currentUser = user;
+        Session.login(this, user);
+        routeToDashboard(user);
+    }
+
+    private void routeToDashboard(User user) {
         Class<?> target;
         if (User.DOCTOR.equals(user.getRole())) target = DoctorDashboardActivity.class;
         else if (User.ADMIN.equals(user.getRole())) target = AdminDashboardActivity.class;

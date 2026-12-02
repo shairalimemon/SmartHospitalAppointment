@@ -8,11 +8,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.classwork.smarthospitalappointment.R;
 import com.classwork.smarthospitalappointment.model.Doctor;
 import com.classwork.smarthospitalappointment.repository.AppRepository;
+import com.classwork.smarthospitalappointment.utils.Utils;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -46,14 +48,25 @@ public class DoctorDetailsFragment extends Fragment {
             return view;
         }
 
-        ((TextView) view.findViewById(R.id.tvInitials)).setText(doctor.getInitials());
+        Utils.bindAvatar(view.findViewById(R.id.ivPhoto), view.findViewById(R.id.tvInitials),
+                doctor.getPhotoUri(), doctor.getName());
         ((TextView) view.findViewById(R.id.tvName)).setText(doctor.getName());
         ((TextView) view.findViewById(R.id.tvSpecialty)).setText(
                 doctor.getSpecialty() + " · " + doctor.getDepartment());
+
+        TextView tvTodayStatus = view.findViewById(R.id.tvTodayStatus);
+        boolean availableToday = doctor.getAvailableDays().contains(Utils.todayShort());
+        tvTodayStatus.setText(availableToday ? R.string.available_today : R.string.off_today);
+        tvTodayStatus.setBackgroundResource(availableToday ? R.drawable.bg_pill_ok : R.drawable.bg_pill_done);
+        tvTodayStatus.setTextColor(ContextCompat.getColor(requireContext(),
+                availableToday ? R.color.pill_ok_text : R.color.pill_done_text));
+
         ((TextView) view.findViewById(R.id.tvExperienceValue)).setText(
                 getString(R.string.years_short, doctor.getExperience()));
         ((TextView) view.findViewById(R.id.tvRatingValue)).setText(doctor.getRating() > 0
-                ? String.format(Locale.US, "%.1f", doctor.getRating())
+                ? (doctor.getRatingCount() > 0
+                ? getString(R.string.rating_with_count, doctor.getRating(), doctor.getRatingCount())
+                : String.format(Locale.US, "%.1f", doctor.getRating()))
                 : getString(R.string.new_label));
         ((TextView) view.findViewById(R.id.tvFeeValue)).setText(
                 getString(R.string.fee_value, doctor.getFee()));
@@ -67,6 +80,28 @@ public class DoctorDetailsFragment extends Fragment {
             chip.setText(day);
             chip.setCheckable(false);
             chipDays.addView(chip);
+        }
+
+        java.util.List<com.classwork.smarthospitalappointment.model.Appointment> reviews =
+                AppRepository.get().getReviewsForDoctor(doctor.getId());
+        if (!reviews.isEmpty()) {
+            view.findViewById(R.id.reviewsSection).setVisibility(View.VISIBLE);
+            android.widget.LinearLayout reviewsContainer = view.findViewById(R.id.reviewsContainer);
+            int maxShown = Math.min(5, reviews.size());
+            for (int i = 0; i < maxShown; i++) {
+                com.classwork.smarthospitalappointment.model.Appointment r = reviews.get(i);
+                View card = inflater.inflate(R.layout.item_notification, reviewsContainer, false);
+                ((TextView) card.findViewById(R.id.tvTitle)).setText(
+                        r.getPatientName() + " · " + getString(R.string.rated_value, r.getRating()));
+                TextView msg = card.findViewById(R.id.tvMessage);
+                if (r.getReviewComment() != null && !r.getReviewComment().trim().isEmpty()) {
+                    msg.setText(r.getReviewComment().trim());
+                } else {
+                    msg.setVisibility(View.GONE);
+                }
+                ((TextView) card.findViewById(R.id.tvTime)).setText(Utils.pretty(r.getDate()));
+                reviewsContainer.addView(card);
+            }
         }
 
         view.findViewById(R.id.btnBook).setOnClickListener(v ->

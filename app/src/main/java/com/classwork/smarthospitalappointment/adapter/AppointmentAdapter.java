@@ -27,6 +27,9 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     public static final int ACCEPT = 3;
     public static final int REJECT = 4;
     public static final int COMPLETE = 5;
+    public static final int BOOK_AGAIN = 6;
+    public static final int CARD_CLICK = 7;
+    public static final int RATE = 8;
 
     public interface Listener {
         void onAction(Appointment appointment, int action);
@@ -70,7 +73,30 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         h.tvDetail.setText(Utils.pretty(a.getDate()) + " · " + a.getTime() + " · "
                 + ctx.getString(R.string.token_number, a.getToken()));
 
+        StringBuilder meta = new StringBuilder();
+        if (a.getReason() != null && !a.getReason().trim().isEmpty()) {
+            meta.append(ctx.getString(R.string.reason_prefix, a.getReason().trim()));
+        }
+        if (a.getDoctorNotes() != null && !a.getDoctorNotes().trim().isEmpty()) {
+            if (meta.length() > 0) meta.append(" · ");
+            meta.append(ctx.getString(R.string.notes_available));
+        }
+        if (a.getRating() > 0) {
+            if (meta.length() > 0) meta.append(" · ");
+            meta.append(ctx.getString(R.string.rated_value, a.getRating()));
+        }
+        if (meta.length() > 0) {
+            h.tvMeta.setVisibility(View.VISIBLE);
+            h.tvMeta.setText(meta.toString());
+        } else {
+            h.tvMeta.setVisibility(View.GONE);
+        }
+
         bindStatus(h.tvStatus, a.getStatus(), ctx);
+
+        h.itemView.setOnClickListener(v -> {
+            if (listener != null) listener.onAction(a, CARD_CLICK);
+        });
 
         String s = a.getStatus();
         boolean open = Appointment.PENDING.equals(s) || Appointment.CONFIRMED.equals(s);
@@ -80,11 +106,24 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         if (mode == Mode.PATIENT && open) {
             setup(h.btnA, R.string.reschedule, RESCHEDULE, a);
             setup(h.btnB, R.string.cancel, CANCEL, a);
+        } else if (mode == Mode.PATIENT && Appointment.COMPLETED.equals(s)) {
+            setup(h.btnA, R.string.book_again, BOOK_AGAIN, a);
+            if (a.getRating() == 0) {
+                setup(h.btnB, R.string.rate_doctor, RATE, a);
+            }
+        } else if (mode == Mode.PATIENT) {
+            setup(h.btnA, R.string.book_again, BOOK_AGAIN, a);
         } else if (mode == Mode.DOCTOR && Appointment.PENDING.equals(s)) {
             setup(h.btnA, R.string.accept, ACCEPT, a);
             setup(h.btnB, R.string.reject, REJECT, a);
         } else if (mode == Mode.DOCTOR && Appointment.CONFIRMED.equals(s)) {
             setup(h.btnA, R.string.mark_completed, COMPLETE, a);
+        } else if (mode == Mode.ADMIN && Appointment.PENDING.equals(s)) {
+            setup(h.btnA, R.string.accept, ACCEPT, a);
+            setup(h.btnB, R.string.cancel, CANCEL, a);
+        } else if (mode == Mode.ADMIN && Appointment.CONFIRMED.equals(s)) {
+            setup(h.btnA, R.string.mark_completed, COMPLETE, a);
+            setup(h.btnB, R.string.cancel, CANCEL, a);
         }
         boolean hasActions = h.btnA.getVisibility() == View.VISIBLE;
         h.actions.setVisibility(hasActions ? View.VISIBLE : View.GONE);
@@ -128,7 +167,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        final TextView tvTitle, tvSubtitle, tvStatus, tvDetail;
+        final TextView tvTitle, tvSubtitle, tvStatus, tvDetail, tvMeta;
         final View actions;
         final Button btnA, btnB;
 
@@ -138,6 +177,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             tvSubtitle = itemView.findViewById(R.id.tvSubtitle);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvDetail = itemView.findViewById(R.id.tvDetail);
+            tvMeta = itemView.findViewById(R.id.tvMeta);
             actions = itemView.findViewById(R.id.actions);
             btnA = itemView.findViewById(R.id.btnA);
             btnB = itemView.findViewById(R.id.btnB);
