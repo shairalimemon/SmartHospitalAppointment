@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#0F766E</color>
+    <color name="primary_dark">#0B5E57</color>
+    <color name="primary_light">#D5ECE9</color>
+    <color name="background">#F4F7F7</color>
+    <color name="text_dark">#12302E</color>
+    <color name="text_muted">#4F6664</color>
+    <color name="stroke">#BCD3D0</color>
+    <color name="pill_ok_bg">#D5ECE9</color>
+    <color name="pill_ok_text">#0B5E57</color>
+    <color name="pill_warn_bg">#FDEBC8</color>
+    <color name="pill_warn_text">#7A4B00</color>
+    <color name="pill_done_bg">#E2E8F0</color>
+    <color name="pill_done_text">#334155</color>
+    <color name="pill_bad_bg">#FBE3E3</color>
+    <color name="pill_bad_text">#8A1C1C</color>
+</resources>

@@ -1,0 +1,157 @@
+<resources>
+    <!-- App -->
+    <string name="app_name">Smart Hospital Appointment</string>
+    <string name="app_name_two_lines">Smart Hospital\nAppointment</string>
+    <string name="app_tagline">Book your doctor in a few taps.</string>
+    <string name="app_logo">App logo</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="see_all">See all</string>
+
+    <!-- Roles -->
+    <string name="role_patient">Patient</string>
+    <string name="role_doctor">Doctor</string>
+    <string name="role_admin">Admin</string>
+
+    <!-- Login -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="sign_in">Sign in</string>
+    <string name="new_here_create">New here? Create account</string>
+    <string name="login_failed">Login failed. Check your email and password.</string>
+    <string name="error_role_mismatch">This is not a %1$s account. Choose the correct role above.</string>
+    <string name="demo_hint">Demo accounts (password 123456):\npatient@test.com · doctor@test.com · admin@test.com</string>
+    <string name="logout">Log out</string>
+    <string name="logout_confirm">Are you sure you want to log out?</string>
+
+    <!-- Register -->
+    <string name="create_account">Create account</string>
+    <string name="register_subtitle">Register as a patient to book appointments.</string>
+    <string name="full_name">Full name</string>
+    <string name="phone_number">Phone number</string>
+    <string name="already_have_account">Already have an account? Sign in</string>
+    <string name="account_created">Account created. Please sign in.</string>
+    <string name="error_email_taken">An account with this email already exists</string>
+
+    <!-- Forgot password -->
+    <string name="reset_password">Reset password</string>
+    <string name="reset_subtitle">Enter your email and we will send you a reset link.</string>
+    <string name="send_reset_link">Send reset link</string>
+    <string name="reset_link_sent">Reset link sent. Check your email.</string>
+
+    <!-- Validation -->
+    <string name="error_name_required">Enter your name</string>
+    <string name="error_phone_invalid">Enter a valid phone number</string>
+    <string name="error_email_invalid">Enter a valid email</string>
+    <string name="error_password_short">Password must be at least 6 characters</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+    <string name="error_field_required">This field is required</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_doctors">Doctors</string>
+    <string name="nav_bookings">Bookings</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home -->
+    <string name="welcome_back">Welcome back</string>
+    <string name="hello_user">Hello, %1$s</string>
+    <string name="search_hint">Search doctor or department</string>
+    <string name="next_appointment">Next appointment</string>
+    <string name="no_upcoming">No upcoming appointments</string>
+    <string name="departments">Departments</string>
+    <string name="top_doctors">Top doctors</string>
+    <string name="notifications">Notifications</string>
+    <string name="no_notifications">No notifications yet</string>
+
+    <!-- Doctors -->
+    <string name="find_doctor">Find a doctor</string>
+    <string name="all">All</string>
+    <string name="no_doctors_found">No doctors found</string>
+    <string name="experience_years">%1$d years experience</string>
+    <string name="years_short">%1$d yrs</string>
+    <string name="experience_label">Experience</string>
+    <string name="rating_label">Rating</string>
+    <string name="fee_label">Fee</string>
+    <string name="fee_value">Rs. %1$d</string>
+    <string name="new_label">New</string>
+    <string name="available_days">Available days</string>
+    <string name="about_doctor">About</string>
+    <string name="doctor_about_template">%1$s with %2$d years of experience. Appointments are by booking only; please arrive 10 minutes early.</string>
+    <string name="book_appointment">Book appointment</string>
+
+    <!-- Booking -->
+    <string name="reschedule_title">Reschedule appointment</string>
+    <string name="select_date">Select date</string>
+    <string name="available_time">Available time</string>
+    <string name="booked_slots_note">Greyed-out times are already booked or have passed.</string>
+    <string name="slot_past">This time has already passed. Please choose another.</string>
+    <string name="confirm_booking">Confirm booking</string>
+    <string name="select_slot_first">Please select a date and a time</string>
+    <string name="slot_taken">Sorry, this time was just booked. Please choose another.</string>
+    <string name="booking_confirmed">Booking requested</string>
+    <string name="booking_confirmed_msg">Your appointment with %1$s is requested for %2$s at %3$s.\nYour token number is %4$d.\nThe doctor will confirm it soon.</string>
+    <string name="token_number">Token %1$d</string>
+    <string name="view_appointments">My appointments</string>
+    <string name="go_home">Go to home</string>
+
+    <!-- Appointments -->
+    <string name="my_appointments">My appointments</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_past">Past</string>
+    <string name="tab_cancelled">Cancelled</string>
+    <string name="no_appointments">No appointments here</string>
+    <string name="reschedule">Reschedule</string>
+    <string name="cancel_appointment_title">Cancel appointment</string>
+    <string name="cancel_appointment_confirm">Do you want to cancel this appointment?</string>
+    <string name="appointment_cancelled">Appointment cancelled</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_confirmed">Confirmed</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_rejected">Rejected</string>
+
+    <!-- Profile -->
+    <string name="profile">Profile</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="profile_updated">Profile updated</string>
+
+    <!-- Doctor dashboard -->
+    <string name="doctor_dashboard">Doctor dashboard</string>
+    <string name="accept">Accept</string>
+    <string name="reject">Reject</string>
+    <string name="mark_completed">Mark completed</string>
+    <string name="my_availability">My availability</string>
+    <string name="availability_saved">Availability saved</string>
+    <string name="total_earnings">Total Earnings</string>
+    <string name="edit_doctor_profile">Edit Profile</string>
+    <string name="search_patient_hint">Search patient name…</string>
+
+    <!-- Admin -->
+    <string name="admin_dashboard">Admin dashboard</string>
+    <string name="manage_doctors">Doctors</string>
+    <string name="all_appointments">Appointments</string>
+    <string name="add_doctor">Add doctor</string>
+    <string name="edit_doctor">Edit doctor</string>
+    <string name="doctor_name">Doctor name</string>
+    <string name="specialty">Specialty</string>
+    <string name="department">Department</string>
+    <string name="experience">Experience (years)</string>
+    <string name="fee">Fee (Rs.)</string>
+    <string name="doctor_saved">Doctor saved</string>
+    <string name="doctor_deleted">Doctor deleted</string>
+    <string name="delete_doctor_confirm">Delete this doctor and their appointments?</string>
+    <string name="total_doctors">Doctors</string>
+    <string name="total_patients">Patients</string>
+    <string name="total_appointments">Bookings</string>
+</resources>
